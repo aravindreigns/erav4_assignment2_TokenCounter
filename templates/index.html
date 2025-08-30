@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Token Counter - Simple Text Tokenizer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            padding: 40px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            color: #333;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 1.1em;
+            line-height: 1.6;
+        }
+
+        .tokenizer-info {
+            background: #f8f9fa;
+            border-left: 4px solid #667eea;
+            padding: 20px;
+            margin-bottom: 30px;
+            border-radius: 5px;
+        }
+
+        .tokenizer-info h3 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .tokenizer-info p {
+            color: #555;
+            line-height: 1.6;
+        }
+
+        .input-section {
+            margin-bottom: 30px;
+        }
+
+        .input-section label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #333;
+        }
+
+        .text-input {
+            width: 100%;
+            min-height: 150px;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            font-family: inherit;
+            resize: vertical;
+            transition: border-color 0.3s ease;
+        }
+
+        .text-input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .button-section {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .tokenize-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            font-weight: bold;
+        }
+
+        .tokenize-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .tokenize-btn:active {
+            transform: translateY(0);
+        }
+
+        .tokenize-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .results {
+            margin-top: 30px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .results.show {
+            opacity: 1;
+        }
+
+        .token-count {
+            background: #e8f5e8;
+            border: 2px solid #4caf50;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .token-count h3 {
+            color: #2e7d32;
+            font-size: 1.5em;
+            margin-bottom: 5px;
+        }
+
+        .token-count .count {
+            font-size: 2em;
+            font-weight: bold;
+            color: #1b5e20;
+        }
+
+        .tokens-display {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 20px;
+        }
+
+        .tokens-display h4 {
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .tokens-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .token {
+            background: #667eea;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .error {
+            background: #ffebee;
+            border: 2px solid #f44336;
+            color: #c62828;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+
+        .loading {
+            text-align: center;
+            color: #667eea;
+            font-style: italic;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+                margin: 10px;
+            }
+            
+            .header h1 {
+                font-size: 2em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔤 Token Counter</h1>
+            <p>A simple web application to count tokens in your text</p>
+        </div>
+
+        <div class="tokenizer-info">
+            <h3>📝 How our tokenizer works:</h3>
+            <p>
+                <strong>Tokenization Logic:</strong> Our tokenizer uses a simple whitespace-based approach. 
+                It splits your input text into tokens by separating words at spaces, tabs, and newlines. 
+                Each word becomes one token. For example: "Hello world!" becomes 2 tokens: ["Hello", "world!"]
+            </p>
+        </div>
+
+        <div class="input-section">
+            <label for="textInput">Enter your text below:</label>
+            <textarea 
+                id="textInput" 
+                class="text-input" 
+                placeholder="Type or paste your text here to see how many tokens it contains..."
+            ></textarea>
+        </div>
+
+        <div class="button-section">
+            <button id="tokenizeBtn" class="tokenize-btn">
+                Count Tokens
+            </button>
+        </div>
+
+        <div id="results" class="results">
+            <div id="loading" class="loading" style="display: none;">
+                Processing your text...
+            </div>
+            
+            <div id="tokenCount" class="token-count" style="display: none;">
+                <h3>Token Count</h3>
+                <div class="count" id="countNumber">0</div>
+            </div>
+
+            <div id="tokensDisplay" class="tokens-display" style="display: none;">
+                <h4>Individual Tokens:</h4>
+                <div id="tokensList" class="tokens-list"></div>
+            </div>
+
+            <div id="error" class="error" style="display: none;"></div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const textInput = document.getElementById('textInput');
+            const tokenizeBtn = document.getElementById('tokenizeBtn');
+            const results = document.getElementById('results');
+            const loading = document.getElementById('loading');
+            const tokenCount = document.getElementById('tokenCount');
+            const tokensDisplay = document.getElementById('tokensDisplay');
+            const error = document.getElementById('error');
+            const countNumber = document.getElementById('countNumber');
+            const tokensList = document.getElementById('tokensList');
+
+            tokenizeBtn.addEventListener('click', async function() {
+                const text = textInput.value.trim();
+                
+                if (!text) {
+                    showError('Please enter some text to tokenize.');
+                    return;
+                }
+
+                // Show loading state
+                showLoading();
+                
+                try {
+                    const response = await fetch('/tokenize', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({ text: text })
+                    });
+
+                    const data = await response.json();
+
+                    if (data.success) {
+                        showResults(data.token_count, data.tokens);
+                    } else {
+                        showError(data.error || 'An error occurred while processing your text.');
+                    }
+                } catch (err) {
+                    showError('Failed to connect to the server. Please try again.');
+                }
+            });
+
+            // Allow Enter key to trigger tokenization (Ctrl+Enter for multiline)
+            textInput.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter' && e.ctrlKey) {
+                    tokenizeBtn.click();
+                }
+            });
+
+            function showLoading() {
+                hideAllResults();
+                loading.style.display = 'block';
+                results.classList.add('show');
+                tokenizeBtn.disabled = true;
+                tokenizeBtn.textContent = 'Processing...';
+            }
+
+            function showResults(count, tokens) {
+                hideAllResults();
+                
+                countNumber.textContent = count;
+                tokenCount.style.display = 'block';
+                
+                // Display tokens
+                tokensList.innerHTML = '';
+                tokens.forEach(token => {
+                    const tokenElement = document.createElement('span');
+                    tokenElement.className = 'token';
+                    tokenElement.textContent = token;
+                    tokensList.appendChild(tokenElement);
+                });
+                
+                if (tokens.length > 0) {
+                    tokensDisplay.style.display = 'block';
+                }
+                
+                results.classList.add('show');
+                resetButton();
+            }
+
+            function showError(message) {
+                hideAllResults();
+                error.textContent = message;
+                error.style.display = 'block';
+                results.classList.add('show');
+                resetButton();
+            }
+
+            function hideAllResults() {
+                loading.style.display = 'none';
+                tokenCount.style.display = 'none';
+                tokensDisplay.style.display = 'none';
+                error.style.display = 'none';
+            }
+
+            function resetButton() {
+                tokenizeBtn.disabled = false;
+                tokenizeBtn.textContent = 'Count Tokens';
+            }
+        });
+    </script>
+</body>
+</html>
